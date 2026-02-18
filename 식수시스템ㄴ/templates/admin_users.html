@@ -1,0 +1,62 @@
+<h1>학생 관리</h1>
+
+<form method="get" action="/admin/users">
+  검색(교번/이름): <input name="q" value="{{ q }}">
+  <button type="submit">검색</button>
+  <a href="/admin/users"><button type="button">전체</button></a>
+</form>
+
+<hr>
+
+<h2>학생 추가</h2>
+<form method="post" action="/admin/users/add">
+  교번: <input name="student_id" required><br>
+  이름: <input name="name" required><br>
+  초기 비밀번호(비우면 0000): <input name="password"><br>
+  관리자: <input type="checkbox" name="admin"><br>
+  <button type="submit">추가</button>
+</form>
+
+<hr>
+
+<h2>학생 목록</h2>
+<table border="1" cellpadding="8">
+  <tr>
+    <th>교번</th>
+    <th>이름</th>
+    <th>관리자</th>
+    <th>비번 초기화</th>
+    <th>삭제</th>
+  </tr>
+
+  {% for u in users %}
+  <tr>
+    <td>{{ u[0] }}</td>
+    <td>{{ u[1] }}</td>
+    <td>{% if u[2] == 1 %}✅{% else %}❌{% endif %}</td>
+
+    <td>
+      <form method="post" action="/admin/users/reset_pw" style="margin:0;">
+        <input type="hidden" name="student_id" value="{{ u[0] }}">
+        <button type="submit">0000으로 초기화</button>
+      </form>
+    </td>
+
+    <td>
+      {% if u[0] != "0000" %}
+      <form method="post" action="/admin/users/delete" style="margin:0;"
+            onsubmit="return confirm('정말 삭제할까요? (신청 데이터도 함께 삭제됨)');">
+        <input type="hidden" name="student_id" value="{{ u[0] }}">
+        <button type="submit">삭제</button>
+      </form>
+      {% else %}
+        (삭제불가)
+      {% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+
+<hr>
+<a href="/admin"><button type="button">← 관리자</button></a>
+<a href="/dashboard"><button type="button">← 대시보드</button></a>

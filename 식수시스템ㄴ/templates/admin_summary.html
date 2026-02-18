@@ -1,0 +1,70 @@
+<h1>집계 (식수 / 외박)</h1>
+
+<form method="get" action="/admin/summary">
+  월:
+  <select name="month">
+    {% for m in range(1, 13) %}
+      <option value="{{ m }}" {% if m == month %}selected{% endif %}>{{ m }}월</option>
+    {% endfor %}
+  </select>
+
+  주차:
+  <select name="week">
+    {% for w in range(1, 6) %}
+      <option value="{{ w }}" {% if w == week %}selected{% endif %}>{{ w }}주차</option>
+    {% endfor %}
+  </select>
+
+  <button type="submit">조회</button>
+</form>
+
+{% if month and week %}
+  <a href="/admin/summary.csv?month={{ month }}&week={{ week }}">
+    <button type="button">⬇ CSV 다운로드</button>
+  </a>
+{% endif %}
+
+<hr>
+
+{% if month and week %}
+  <h2>🍚 식수 집계</h2>
+  {% if meal_rows|length == 0 %}
+    <p>식수 슬롯이 없습니다. (관리자 → 슬롯 추가 필요)</p>
+  {% else %}
+    <table border="1" cellpadding="8">
+      <tr><th>날짜</th><th>요일</th><th>식수</th><th>신청 인원</th></tr>
+      {% for r in meal_rows %}
+      <tr>
+        <td>{{ r.slot_date }}</td>
+        <td>{{ r.weekday }}</td>
+        <td>{{ r.label }}</td>
+        <td>{{ r.count }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+  {% endif %}
+
+  <hr>
+
+  <h2>🏠 외박 집계</h2>
+  {% if sleep_rows|length == 0 %}
+    <p>외박 슬롯이 없습니다. (관리자 → 슬롯 추가 필요)</p>
+  {% else %}
+    <table border="1" cellpadding="8">
+      <tr><th>날짜</th><th>요일</th><th>신청 인원</th></tr>
+      {% for r in sleep_rows %}
+      <tr>
+        <td>{{ r.slot_date }}</td>
+        <td>{{ r.weekday }}</td>
+        <td>{{ r.count }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+  {% endif %}
+{% else %}
+  <p>월/주차 선택 후 조회해줘.</p>
+{% endif %}
+
+<hr>
+<a href="/admin"><button type="button">← 관리자</button></a>
+<a href="/dashboard"><button type="button">← 대시보드</button></a>

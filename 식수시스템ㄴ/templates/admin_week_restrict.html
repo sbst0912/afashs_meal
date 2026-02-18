@@ -1,0 +1,30 @@
+<h1>주차별 외출제한 설정</h1>
+
+<h2>설정 추가/수정</h2>
+<form method="post" action="/admin/week_restrict">
+  월: <input name="month" type="number" min="1" max="12" required><br>
+  주차: <input name="week" type="number" min="1" max="5" required><br>
+  교번: <input name="student_id" required><br><br>
+
+  외출제한 ON: <input type="checkbox" name="restricted"><br><br>
+
+  <button type="submit">저장</button>
+</form>
+
+<hr>
+
+<h2>현재 설정 목록</h2>
+<table border="1" cellpadding="8">
+  <tr><th>월</th><th>주차</th><th>교번</th><th>외출제한</th></tr>
+  {% for r in rows %}
+  <tr>
+    <td>{{ r[0] }}</td>
+    <td>{{ r[1] }}</td>
+    <td>{{ r[2] }}</td>
+    <td>{% if r[3] == 1 %}✅{% else %}❌{% endif %}</td>
+  </tr>
+  {% endfor %}
+</table>
+
+<hr>
+<a href="/admin"><button type="button">← 관리자</button></a>

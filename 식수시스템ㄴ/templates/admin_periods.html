@@ -1,0 +1,61 @@
+<h1>주차별 기간 설정</h1>
+
+<h2>설정 추가/수정</h2>
+<form method="post" action="/admin/periods">
+  월:
+  <select name="month">
+    {% for m in range(1, 13) %}
+      <option value="{{ m }}">{{ m }}월</option>
+    {% endfor %}
+  </select>
+
+  주차:
+  <select name="week">
+    {% for w in range(1, 6) %}
+      <option value="{{ w }}">{{ w }}주차</option>
+    {% endfor %}
+  </select>
+
+  <br><br>
+
+  <p>식수 신청 시작 (YYYY-MM-DD HH:MM)</p>
+  <input name="meal_apply_start" placeholder="2026-02-02 12:00" required><br><br>
+
+  <p>식수 신청 마감 (YYYY-MM-DD HH:MM)</p>
+  <input name="meal_apply_end" placeholder="2026-02-03 18:00" required><br><br>
+
+  <p>외박 신청 시작 (YYYY-MM-DD HH:MM)</p>
+  <input name="sleep_apply_start" placeholder="2026-02-02 12:00" required><br><br>
+
+  <p>외박 신청 마감 (YYYY-MM-DD HH:MM)</p>
+  <input name="sleep_apply_end" placeholder="2026-02-03 18:00" required><br><br>
+
+  <p>교환 종료 (YYYY-MM-DD HH:MM)</p>
+  <input name="exchange_end" placeholder="2026-02-04 12:00" required><br><br>
+
+  <button type="submit">저장</button>
+</form>
+
+<hr>
+
+<h2>현재 설정 목록</h2>
+<table border="1" cellpadding="8">
+  <tr>
+    <th>월</th><th>주차</th>
+    <th>식수기간</th>
+    <th>외박기간</th>
+    <th>교환종료</th>
+  </tr>
+  {% for r in rows %}
+  <tr>
+    <td>{{ r[0] }}</td>
+    <td>{{ r[1] }}</td>
+    <td>{{ r[2] }} ~ {{ r[3] }}</td>
+    <td>{{ r[4] }} ~ {{ r[5] }}</td>
+    <td>{{ r[6] }}</td>
+  </tr>
+  {% endfor %}
+</table>
+
+<hr>
+<a href="/admin"><button type="button">← 관리자</button></a>

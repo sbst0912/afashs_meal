@@ -1,0 +1,108 @@
+<h1>슬롯 추가/삭제</h1>
+
+<h2>조회(월/주차)</h2>
+<form method="get" action="/admin/slots">
+  월:
+  <select name="month">
+    {% for m in range(1, 13) %}
+      <option value="{{ m }}" {% if m == q_month %}selected{% endif %}>{{ m }}월</option>
+    {% endfor %}
+  </select>
+
+  주차:
+  <select name="week">
+    {% for w in range(1, 6) %}
+      <option value="{{ w }}" {% if w == q_week %}selected{% endif %}>{{ w }}주차</option>
+    {% endfor %}
+  </select>
+
+  <button type="submit">조회</button>
+</form>
+
+<hr>
+
+<h2>슬롯 추가</h2>
+<form method="post" action="/admin/slots">
+  종류:
+  <select name="kind">
+    <option value="meal">식수</option>
+    <option value="sleep">외박</option>
+  </select><br><br>
+
+  월: <input name="month" type="number" min="1" max="12" required value="{{ q_month or '' }}"><br>
+  주차: <input name="week" type="number" min="1" max="5" required value="{{ q_week or '' }}"><br><br>
+
+  날짜(YYYY-MM-DD): <input name="slot_date" placeholder="2026-02-20" required><br><br>
+
+  식수종류(식수 선택일 때만 의미 있음):
+  <select name="meal_type">
+    <option value="조">조</option>
+    <option value="중">중</option>
+    <option value="브">브</option>
+    <option value="석">석</option>
+  </select><br><br>
+
+  <button type="submit">추가</button>
+</form>
+
+<hr>
+
+{% if q_month and q_week %}
+  <h2>현재 식수 슬롯</h2>
+  {% if meal_slots|length == 0 %}
+    <p>없음</p>
+  {% else %}
+    <table border="1" cellpadding="8">
+      <tr><th>id</th><th>날짜</th><th>요일</th><th>식수</th><th>삭제</th></tr>
+      {% for s in meal_slots %}
+      <tr>
+        <td>{{ s.id }}</td>
+        <td>{{ s.slot_date }}</td>
+        <td>{{ s.weekday }}</td>
+        <td>{{ s.label }}</td>
+        <td>
+          <form method="post" action="/admin/slots/delete" style="margin:0;">
+            <input type="hidden" name="kind" value="meal">
+            <input type="hidden" name="slot_id" value="{{ s.id }}">
+            <input type="hidden" name="month" value="{{ q_month }}">
+            <input type="hidden" name="week" value="{{ q_week }}">
+            <button type="submit" onclick="return confirm('삭제할까요? (신청도 함께 삭제됨)')">삭제</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+  {% endif %}
+
+  <hr>
+
+  <h2>현재 외박 슬롯</h2>
+  {% if sleep_slots|length == 0 %}
+    <p>없음</p>
+  {% else %}
+    <table border="1" cellpadding="8">
+      <tr><th>id</th><th>날짜</th><th>요일</th><th>삭제</th></tr>
+      {% for s in sleep_slots %}
+      <tr>
+        <td>{{ s.id }}</td>
+        <td>{{ s.slot_date }}</td>
+        <td>{{ s.weekday }}</td>
+        <td>
+          <form method="post" action="/admin/slots/delete" style="margin:0;">
+            <input type="hidden" name="kind" value="sleep">
+            <input type="hidden" name="slot_id" value="{{ s.id }}">
+            <input type="hidden" name="month" value="{{ q_month }}">
+            <input type="hidden" name="week" value="{{ q_week }}">
+            <button type="submit" onclick="return confirm('삭제할까요? (신청도 함께 삭제됨)')">삭제</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+  {% endif %}
+{% else %}
+  <p>먼저 월/주차를 조회하면 목록이 보입니다.</p>
+{% endif %}
+
+<hr>
+<a href="/admin"><button type="button">← 관리자</button></a>
